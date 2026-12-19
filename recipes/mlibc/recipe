@@ -1,0 +1,32 @@
+#! /bin/sh
+
+name=mlibc
+skip_pkg_check=yes
+version=0.0git
+revision=1
+git_url="https://github.com/managarm/mlibc.git"
+commit=7c2a178142625cc9852e59a1a090468c61a62d3b
+hostdeps="gcc pkg-config"
+imagedeps="meson"
+source_imagedeps="meson"
+deps="mlibc-headers"
+
+early_prepare() {
+    meson subprojects download
+}
+
+configure() {
+        CFLAGS="$TARGET_CFLAGS" \
+        CXXFLAGS="$TARGET_CXXFLAGS" \
+        LDFLAGS="$TARGET_LDFLAGS" \
+    meson_configure_noflags \
+        -Dno_headers=true
+}
+
+build() {
+    meson compile -j${parallelism}
+}
+
+package() {
+    DESTDIR="${dest_dir}" meson install --no-rebuild
+}

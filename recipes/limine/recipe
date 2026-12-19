@@ -1,0 +1,28 @@
+#! /bin/sh
+
+version=12.12.0
+revision=1
+tarball_url="https://github.com/Limine-Bootloader/Limine/releases/download/v${version}/limine-${version}.tar.gz"
+tarball_blake2b="605f8a182f6519dd5b67869657d18ef62fc50ad908b0ae882522c8ed09abe3d6446b8531fd7157a52fabd967308a1b90087f020aa8df66e5301c3c9cc20e8b78"
+imagedeps="build-essential mtools nasm llvm lld clang"
+hostdeps="gcc pkg-config"
+deps="core-libs"
+
+prepare() {
+    autotools_recursive_regen
+}
+
+configure() {
+    autotools_configure \
+        --enable-all
+}
+
+build() {
+    make -j${parallelism}
+}
+
+package() {
+    DESTDIR="${dest_dir}" make install
+
+    post_package_strip
+}

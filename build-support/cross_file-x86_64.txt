@@ -1,0 +1,13 @@
+[binaries]
+c = 'x86_64-ouroboros-gcc'
+cpp = 'x86_64-ouroboros-g++'
+ar = 'x86_64-ouroboros-ar'
+nm = 'x86_64-ouroboros-nm'
+strip = 'x86_64-ouroboros-strip'
+pkg-config = 'x86_64-ouroboros-pkg-config'
+
+[host_machine]
+system = 'ouroboros'
+cpu_family = 'x86_64'
+cpu = 'x86_64'
+endian = 'little'

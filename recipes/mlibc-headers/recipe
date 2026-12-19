@@ -1,0 +1,25 @@
+#! /bin/sh
+
+name=mlibc-headers
+skip_pkg_check=yes
+revision=1
+from_source=mlibc
+hostdeps="pkg-config"
+imagedeps="meson"
+source_imagedeps="meson"
+
+configure() {
+    meson_configure \
+        -Dheaders_only=true \
+        -Dlinux_option=disabled \
+        -Dglibc_option=disabled \
+        -Dbsd_option=disabled
+}
+
+build() {
+    meson compile -j${parallelism}
+}
+
+package() {
+    DESTDIR="${dest_dir}" meson install --no-rebuild
+}

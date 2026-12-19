@@ -1,0 +1,20 @@
+skip_pkg_check=yes
+version=0.0git
+revision=2
+source_dir="kernel"
+hostdeps="gcc"
+imagedeps="build-essential"
+allow_network="yes"
+
+configure() {
+    cp -a "${source_dir}/." .
+}
+
+build() {
+    ./get-deps
+    make -j${parallelism} TOOLCHAIN_PREFIX=${JINX_ARCH}-ouroboros-
+}
+
+package() {
+    DESTDIR="${dest_dir}" make install
+}
