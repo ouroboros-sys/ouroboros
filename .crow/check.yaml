@@ -12,4 +12,4 @@ steps:
     commands:
       - apt-get update
       - apt-get install -y --no-install-recommends cppcheck
-      - cppcheck --error-exitcode=1 --enable=warning,portability --inline-suppr --std=c11 -I kernel/src kernel/src
+      - cppcheck --error-exitcode=1 --language=c --std=c11 --enable=warning,portability --inline-suppr -Umemcmp -Umemcpy -Umemmove -Umemset -I kernel/src kernel/src
