@@ -1,0 +1,15 @@
+name: check
+
+when:
+  - event: [push, pull_request, manual]
+    path:
+      include: ['kernel/src/**', '.crow/check.yaml']
+      on_empty: true
+
+steps:
+  - name: cppcheck
+    image: debian:stable
+    commands:
+      - apt-get update
+      - apt-get install -y --no-install-recommends cppcheck
+      - cppcheck --error-exitcode=1 --enable=warning,portability --inline-suppr --std=c11 -I kernel/src kernel/src
