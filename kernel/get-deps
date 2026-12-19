@@ -62,11 +62,6 @@ clone_repo_commit \
     877c2d4c50e170575f8b8e7fbf7b8fa89b1dc157
 
 clone_repo_commit \
-    https://github.com/Mintsuki/Flanterm.git \
-    flanterm \
-    af9ee5487a193d41a25f79adce29f8541449b8b0
-
-clone_repo_commit \
     https://github.com/charlesnicholson/nanoprintf.git \
     nanoprintf \
     9ce81d0ecd72e17ba2a4b8ab0110ccaad7aa6346
