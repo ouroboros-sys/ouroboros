@@ -1,6 +1,6 @@
 skip_pkg_check=yes
 version=0.0git
-revision=2
+revision=3
 source_dir="kernel"
 hostdeps="gcc"
 imagedeps="build-essential"
@@ -8,10 +8,10 @@ allow_network="yes"
 
 configure() {
     cp -a "${source_dir}/." .
+    ./get-deps
 }
 
 build() {
-    ./get-deps
     make -j${parallelism} TOOLCHAIN_PREFIX=${JINX_ARCH}-ouroboros-
 }
 
