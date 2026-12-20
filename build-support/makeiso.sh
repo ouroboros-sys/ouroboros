@@ -52,18 +52,20 @@ mkdir easyboot-tmp
 
 
 $SUDO mkdir -p iso_root/easyboot
+$SUDO mkdir -p iso_root/boot
 
 $SUDO cp -rp sysroot/* iso_root/
 $SUDO cp -rp sysroot/usr/local/share/kernel/kernel iso_root/boot/kernel
 
 CONFIG_TEMP="$(mktemp)"
 cat << 'EOF' > "$CONFIG_TEMP"
-verbose 1
 menuentry ouroboros smp {
+    bootsplash #ffffff easyboot/ouroboros.tga
     kernel boot/kernel
     multicore
 }
 menuentry ouroboros no-smp {
+    bootsplash #ffffff easyboot/ouroboros.tga
     kernel boot/kernel
 }
 EOF
@@ -73,6 +75,5 @@ rm "$CONFIG_TEMP"
 
 $SUDO cp "${source_dir}"/build-support/unifont.sfn iso_root/easyboot/font.sfn
 $SUDO cp "${source_dir}"/build-support/ouroboros.tga iso_root/easyboot/ouroboros.tga
-$SUDO cp "easyboot-tmp/share/easyboot/minidbg_x86_64.plg" iso_root/easyboot/minidbg_x86_64.plg
 
 $SUDO easyboot-tmp/bin/easyboot -vv -e -c iso_root "$IMAGE_NAME"
