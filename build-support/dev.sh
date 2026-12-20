@@ -23,7 +23,7 @@ esac
 
 qemu-system-x86_64 \
     -M q35 \
-    -cdrom ouroboros-x86_64.iso \
+    -cdrom ouroboros-x86_64.img \
     -boot d \
     -serial stdio \
     -smp 2  -m 128 -no-shutdown -no-reboot

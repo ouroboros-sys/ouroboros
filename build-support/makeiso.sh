@@ -19,7 +19,7 @@ case "$(basename "${build_dir}")" in
 esac
 
 if [ -z "$IMAGE_NAME" ]; then
-    IMAGE_NAME=ouroboros-${ARCH}.iso
+    IMAGE_NAME=ouroboros-${ARCH}.img
 fi
 
 
@@ -43,56 +43,36 @@ $SUDO "${source_dir}"/jinx install "sysroot" base $PKGS_TO_INSTALL
 
 set +f
 
-"${source_dir}"/jinx update -b host:limine
+"${source_dir}"/jinx update -b host:easyboot
 
 
-rm -rf limine-tmp
-mkdir limine-tmp
-( cd limine-tmp && tar -xf $(ls -1 ../host-pkgs/limine-*.xbps | sort -Vr | head -1) )
+rm -rf easyboot-tmp
+mkdir easyboot-tmp
+( cd easyboot-tmp && tar -xf $(ls -1 ../host-pkgs/easyboot-*.xbps | sort -Vr | head -1) )
 
-case "$ARCH" in
-    x86_64)
-        $SUDO mkdir -p iso_root/boot/limine
-        $SUDO mkdir -p iso_root/EFI/BOOT
-        $SUDO cp limine-tmp/usr/local/share/limine/limine-bios.sys    iso_root/boot/limine/
-        $SUDO cp limine-tmp/usr/local/share/limine/limine-bios-cd.bin iso_root/boot/limine/
-        $SUDO cp limine-tmp/usr/local/share/limine/limine-uefi-cd.bin iso_root/boot/limine/
-        $SUDO cp limine-tmp/usr/local/share/limine/BOOTX64.EFI        iso_root/EFI/BOOT/
-        $SUDO cp limine-tmp/usr/local/share/limine/BOOTIA32.EFI       iso_root/EFI/BOOT/
-        ;;
-esac
 
+$SUDO mkdir -p iso_root/easyboot
 
 $SUDO cp -rp sysroot/* iso_root/
 $SUDO cp -rp sysroot/usr/local/share/kernel/kernel iso_root/boot/kernel
 
 CONFIG_TEMP="$(mktemp)"
 cat << 'EOF' > "$CONFIG_TEMP"
-timeout: 5
-
-${KERNEL_PATH}=boot():/boot/kernel
-${PROTOCOL}=limine
-
-/Ouroboros
-    protocol: ${PROTOCOL}
-    path: ${KERNEL_PATH}
+verbose 1
+menuentry ouroboros smp {
+    kernel boot/kernel
+    multicore
+}
+menuentry ouroboros no-smp {
+    kernel boot/kernel
+}
 EOF
 
-$SUDO cp "$CONFIG_TEMP" iso_root/boot/limine.conf
+$SUDO cp "$CONFIG_TEMP" iso_root/easyboot/menu.cfg
 rm "$CONFIG_TEMP"
 
-if [ "$ARCH" = riscv64 ]; then
-    $SUDO xorriso -as mkisofs -R -r -J \
-        -hfsplus -apm-block-size 2048 \
-        --efi-boot boot/limine/limine-uefi-cd.bin \
-        -efi-boot-part --efi-boot-image --protective-msdos-label \
-        iso_root -o "$IMAGE_NAME"
-else
-    $SUDO xorriso -as mkisofs -R -r -J -b boot/limine/limine-bios-cd.bin \
-        -no-emul-boot -boot-load-size 4 -boot-info-table -hfsplus \
-        -apm-block-size 2048 --efi-boot boot/limine/limine-uefi-cd.bin \
-        -efi-boot-part --efi-boot-image --protective-msdos-label \
-        iso_root -o "$IMAGE_NAME"
+$SUDO cp "${source_dir}"/build-support/unifont.sfn iso_root/easyboot/font.sfn
+$SUDO cp "${source_dir}"/build-support/ouroboros.tga iso_root/easyboot/ouroboros.tga
+$SUDO cp "easyboot-tmp/share/easyboot/minidbg_x86_64.plg" iso_root/easyboot/minidbg_x86_64.plg
 
-    $SUDO limine-tmp/usr/local/bin/limine bios-install "$IMAGE_NAME"
-fi
+$SUDO easyboot-tmp/bin/easyboot -vv -e -c iso_root "$IMAGE_NAME"

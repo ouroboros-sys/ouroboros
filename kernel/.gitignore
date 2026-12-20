@@ -4,8 +4,7 @@
 /freestanding-c-hdrs
 /freestanding-lgrt
 /gmake-toolchain-helper
-/limine-protocol
-/flanterm
+/easyboot
 /nanoprintf
 /bin
 /obj

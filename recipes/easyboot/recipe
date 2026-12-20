@@ -1,0 +1,19 @@
+#! /bin/sh
+
+version=1.0
+revision=1
+git_url="https://gitlab.com/bztsrc/easyboot.git"
+commit="0bec35b9f174a8e32c348e5c18be6fdd21b94e04"
+imagedeps="build-essential llvm lld clang"
+hostdeps="gcc pkg-config"
+
+build() {
+    cp -a "${source_dir}/." .
+    cd src && make -j${parallelism} easyboot
+}
+
+package() {
+    INSTDIR="${dest_dir}" make -C src install
+
+    post_package_strip
+}

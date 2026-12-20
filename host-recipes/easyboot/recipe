@@ -1,0 +1,17 @@
+#! /bin/sh
+
+from_source=easyboot
+revision=1
+hostdeps="gcc pkg-config"
+imagedeps="build-essential"
+
+build() {
+    cp -a "${source_dir}/." .
+    cd src && make -j${parallelism} easyboot
+}
+
+package() {
+    INSTDIR="${dest_dir}" make -C src install
+
+    post_package_strip
+}

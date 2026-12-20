@@ -97,7 +97,7 @@ override CFLAGS += \
 override CPPFLAGS := \
     -nostdinc \
     -I src \
-    -I limine-protocol/include \
+    -I easyboot \
     -isystem freestanding-c-hdrs/include \
     $(CPPFLAGS) \
     -MD \
@@ -120,10 +120,8 @@ override LDFLAGS := \
 override LDFLAGS += \
     -nostdlib \
     -static \
-    -Wl,-z,max-page-size=0x1000 \
     -Wl,-z,noexecstack \
     -Wl,--gc-sections \
-    -Wl,-T,linker-scripts/x86_64.lds \
     -Wl,-m,elf_x86_64
 
 # Check the toolchain, and add the flags that depend on it, for the goals that
@@ -159,7 +157,7 @@ endif
 
 # Use "find" to glob all *.c, *.S, and *.asm files in the tree and obtain the
 # object and header dependency file names.
-override SRCFILES := $(shell find -L src freestanding-lgrt/src flanterm/src -type f 2>/dev/null | LC_ALL=C sort)
+override SRCFILES := $(shell find -L src freestanding-lgrt/src -type f 2>/dev/null | LC_ALL=C sort)
 override CFILES := $(filter %.c,$(SRCFILES))
 override ASFILES := $(filter %.S,$(SRCFILES))
 override NASMFILES := $(filter %.asm,$(SRCFILES))
@@ -181,7 +179,7 @@ ifneq ($(BUILD_GOALS),)
 endif
 
 # Link rules for the final executable.
-bin/$(OUTPUT): GNUmakefile obj/CC obj/CFLAGS obj/LDFLAGS obj/OBJ linker-scripts/x86_64.lds $(OBJ)
+bin/$(OUTPUT): GNUmakefile obj/CC obj/CFLAGS obj/LDFLAGS obj/OBJ $(OBJ)
 	mkdir -p "$(dir $@)"
 	$(CC) $(CFLAGS) $(LDFLAGS) $(OBJ) -o $@
 
